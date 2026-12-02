@@ -941,9 +941,10 @@ class RemovedNames:
         self,
         needles: set[str],
         words: bool = True,
-        exclude: tuple[str, ...] = (),
+        extra: tuple[str, ...] = (),
     ) -> dict[str, list[str]]:
-        """Where Brave spells each needle, outside vendored code."""
+        """Where Brave spells each needle, outside vendored code, in its code
+        and the `extra` pathspecs."""
         found: dict[str, list[str]] = defaultdict(list)
         if not needles:
             return found
@@ -954,7 +955,7 @@ class RemovedNames:
                 '-F',
                 '-f',
                 patterns,
-                paths=(*self._CODE, *_NOT_BRAVE_USES, *exclude),
+                paths=(*self._CODE, *extra, *_NOT_BRAVE_USES),
             ):
                 if len(found[needle]) < self._WHERE:
                     found[needle].append(f'{path}:{lineno}')
@@ -1118,7 +1119,10 @@ class RemovedNames:
             ):
                 if override in overrides:
                     lines.append(f'override\t{path}{dest}\t{override}')
-        where = self._brave_locations(set(moves), words=False)
+        # JSON maps upstream files too (`leo_overrides.json`'s vector icons).
+        where = self._brave_locations(
+            set(moves), words=False, extra=('*.json',)
+        )
         for path in sorted(where):
             dest = f' -> {moves[path]}' if moves[path] else ''
             brave_uses = ', '.join(where[path])
