@@ -1,8 +1,8 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuItem.java b/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuItem.java
-index 4ddda709f5355a9f1ab4a29ecdfe841a5c0a49a9..b9fef6244079c3c0435fafcdc7d2f846bc80a331 100644
+index f30a06a116265b5209249a191d158a421b238a50..12ac8c3dc0a32df395ee9ff9c8bc1ad1d588c051 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuItem.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuItem.java
-@@ -90,7 +90,8 @@ class ChromeContextMenuItem {
+@@ -87,7 +87,8 @@ class ChromeContextMenuItem {
          Item.ASK_GEMINI,
          Item.ASK_GEMINI_IMAGE,
          Item.ASK_GOOGLE_ABOUT_PAGE,
@@ -12,18 +12,18 @@ index 4ddda709f5355a9f1ab4a29ecdfe841a5c0a49a9..b9fef6244079c3c0435fafcdc7d2f846
      })
      @Retention(RetentionPolicy.SOURCE)
      public @interface Item {
-@@ -162,8 +163,9 @@ class ChromeContextMenuItem {
-         int ASK_GEMINI_IMAGE = 54;
-         int ASK_GOOGLE_ABOUT_PAGE = 55;
-         int ASK_GOOGLE_ABOUT_IMAGE = 56;
-+        int COPY_CLEAN_LINK = 57;
+@@ -157,8 +158,9 @@ class ChromeContextMenuItem {
+         int ASK_GEMINI_IMAGE = 52;
+         int ASK_GOOGLE_ABOUT_PAGE = 53;
+         int ASK_GOOGLE_ABOUT_IMAGE = 54;
++        int COPY_CLEAN_LINK = 55;
          // ALWAYS UPDATE!
--        int NUM_ENTRIES = 57;
+-        int NUM_ENTRIES = 55;
 +        int NUM_ENTRIES = COPY_CLEAN_LINK + 1;
      }
  
      /** Mapping from {@link Item} to the ID found in the ids.xml. */
-@@ -225,6 +227,7 @@ class ChromeContextMenuItem {
+@@ -218,6 +220,7 @@ class ChromeContextMenuItem {
          R.id.contextmenu_ask_gemini_image, // Item.ASK_GEMINI_IMAGE
          R.id.contextmenu_ask_google_about_page, // Item.ASK_GOOGLE_ABOUT_PAGE
          R.id.contextmenu_ask_google_about_image, // Item.ASK_GOOGLE_ABOUT_IMAGE
@@ -31,7 +31,7 @@ index 4ddda709f5355a9f1ab4a29ecdfe841a5c0a49a9..b9fef6244079c3c0435fafcdc7d2f846
      };
  
      /** Mapping from {@link Item} to the ID of the string that describes the action of the item. */
-@@ -286,6 +289,7 @@ class ChromeContextMenuItem {
+@@ -277,6 +280,7 @@ class ChromeContextMenuItem {
          R.string.glic_button_entrypoint_ask_gemini_label, // Item.ASK_GEMINI_IMAGE
          R.string.contextual_search_open_lens_action_label, // Item.ASK_GOOGLE_ABOUT_PAGE
          R.string.contextmenu_ask_google_about_image, // Item.ASK_GOOGLE_ABOUT_IMAGE
