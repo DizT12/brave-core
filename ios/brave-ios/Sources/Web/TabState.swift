@@ -154,6 +154,9 @@ public protocol TabState: AnyObject {
   var lastCommittedURL: URL? { get }
   /// The URL associated with the previous navigation that committed
   var previousCommittedURL: URL? { get }
+  /// The URL a tab will restore or load, set with `setRestoreURL` before it has committed a
+  /// navigation. `nil` once a navigation commits.
+  var restoreURL: URL? { get }
   /// The MIME type for the current page
   var contentsMimeType: String? { get }
   /// The title for the page
@@ -186,6 +189,8 @@ public protocol TabState: AnyObject {
   ///
   /// - warning: This does not notify TabObserver's that the url has changed
   func setVirtualURL(_ url: URL?)
+  /// Sets `restoreURL` for a tab that hasn't loaded yet, such as one being restored.
+  func setRestoreURL(_ url: URL?)
   /// Reloads the page contents
   func reload()
   /// Reloads the page contents with an explicit user agent type
