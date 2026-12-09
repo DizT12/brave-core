@@ -198,8 +198,6 @@ class ConversationHandler : public mojom::ConversationHandler,
   bool IsAwaitingUserInput() const;
   // Whether the last response asks the user a question it waits on.
   bool IsAwaitingUserReply() const;
-  // Whether the content agent is in force for this conversation.
-  bool IsContentAgentEnabled() const;
 
   const mojom::Model& GetCurrentModel();
   const std::vector<mojom::ConversationTurnPtr>& GetConversationHistory() const;
@@ -494,6 +492,9 @@ class ConversationHandler : public mojom::ConversationHandler,
   };
 
   void InitEngine();
+
+  // Whether the content agent is in force for this conversation.
+  bool IsContentAgentEnabled() const;
 
   void BuildCapabilitiesSet();
 
