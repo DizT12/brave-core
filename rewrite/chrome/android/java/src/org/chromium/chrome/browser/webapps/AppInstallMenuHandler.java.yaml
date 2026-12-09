@@ -28,3 +28,14 @@ substitutions:
       line: 'boolean webAppInstalled ='
       code: |2-
                 if (BraveAppInstallMenuHandlerUtils.shouldAddToHomescreenOnly()) return doAddToHomescreen(activity, windowAndroid, modalDialogManager, currentTab, AppMenuVerbiage.APP_MENU_OPTION_ADD_TO_HOMESCREEN);
+
+  - description: |-
+      Show the add to Home screen dialog through Brave's coordinator.
+
+      With Install and Create shortcut merged into "Add to Home screen", the
+      dialog must carry that title rather than "Create shortcut".
+    regex:
+      re_pattern: |-
+        (AddToHomescreenCoordinator\.showForAppMenu\()
+      replace: |-
+        Brave\1

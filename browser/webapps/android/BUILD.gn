@@ -6,11 +6,21 @@
 import("//build/config/android/rules.gni")
 
 android_library("java") {
-  sources = [ "java/src/org/chromium/chrome/browser/webapps/BraveAppInstallMenuHandlerUtils.java" ]
+  sources = [
+    "java/src/org/chromium/chrome/browser/webapps/BraveAddToHomescreenCoordinator.java",
+    "java/src/org/chromium/chrome/browser/webapps/BraveAddToHomescreenDialogView.java",
+    "java/src/org/chromium/chrome/browser/webapps/BraveAppInstallMenuHandlerUtils.java",
+  ]
 
   deps = [
     "//base:base_java",
+    "//brave/build/android:android_brave_strings_grd",
     "//build/android:build_java",
     "//chrome/browser/flags:java",
+    "//components/webapps/browser/android:java",
+    "//content/public/android:content_java",
+    "//ui/android:ui_no_recycler_view_java",
   ]
+
+  resources_package = "org.chromium.chrome.browser.webapps"
 }

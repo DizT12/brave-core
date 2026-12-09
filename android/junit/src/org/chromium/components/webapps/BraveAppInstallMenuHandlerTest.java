@@ -6,10 +6,14 @@
 // In this package to mock the package-private AddToHomescreenCoordinator.Natives.
 package org.chromium.components.webapps;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isA;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -20,6 +24,7 @@ import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
@@ -29,15 +34,20 @@ import org.chromium.base.BraveFeatureList;
 import org.chromium.base.UnownedUserDataHost;
 import org.chromium.base.test.BaseRobolectricTestRunner;
 import org.chromium.base.test.util.Features.EnableFeatures;
+import org.chromium.chrome.R;
 import org.chromium.chrome.browser.banners.AppMenuVerbiage;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.webapps.AppInstallMenuHandler;
+import org.chromium.chrome.browser.webapps.BraveAddToHomescreenCoordinator;
+import org.chromium.chrome.browser.webapps.BraveAddToHomescreenDialogView;
 import org.chromium.chrome.browser.webapps.WebappRegistry;
 import org.chromium.components.browser_ui.bottomsheet.BottomSheetController;
 import org.chromium.components.browser_ui.bottomsheet.BottomSheetControllerProvider;
 import org.chromium.content_public.browser.WebContents;
 import org.chromium.ui.base.WindowAndroid;
 import org.chromium.ui.modaldialog.ModalDialogManager;
+import org.chromium.ui.modaldialog.ModalDialogProperties;
+import org.chromium.ui.modelutil.PropertyModel;
 import org.chromium.url.GURL;
 import org.chromium.url.JUnitTestGURLs;
 
@@ -87,7 +97,7 @@ public class BraveAppInstallMenuHandlerTest {
 
         verify(mAddToHomescreenJni)
                 .startForAppMenu(
-                        any(),
+                        isA(BraveAddToHomescreenCoordinator.class),
                         eq(mWebContents),
                         eq(AppMenuVerbiage.APP_MENU_OPTION_ADD_TO_HOMESCREEN));
         verify(mBottomSheetController, never()).requestShowContent(any(), anyBoolean());
@@ -101,7 +111,26 @@ public class BraveAppInstallMenuHandlerTest {
 
         verify(mAddToHomescreenJni)
                 .startForAppMenu(
-                        any(), eq(mWebContents), eq(AppMenuVerbiage.APP_MENU_OPTION_INSTALL));
+                        isA(BraveAddToHomescreenCoordinator.class),
+                        eq(mWebContents),
+                        eq(AppMenuVerbiage.APP_MENU_OPTION_INSTALL));
         verify(mBottomSheetController, never()).requestShowContent(any(), anyBoolean());
+    }
+
+    @Test
+    public void testDialogTitledAddToHomescreen() {
+        AddToHomescreenDialogView view =
+                new BraveAddToHomescreenDialogView(
+                        mActivity, mModalDialogManager, mock(AddToHomescreenViewDelegate.class));
+        ArgumentCaptor<PropertyModel> model = ArgumentCaptor.forClass(PropertyModel.class);
+        verify(mModalDialogManager).showDialog(model.capture(), anyInt());
+        String title = mActivity.getString(R.string.brave_menu_add_to_home_screen);
+        assertEquals(title, model.getValue().get(ModalDialogProperties.TITLE));
+
+        int[] types = {AppType.SHORTCUT, AppType.WEBAPK, AppType.WEBAPK_DIY};
+        for (@AppType int type : types) {
+            view.setType(type);
+            assertEquals(title, model.getValue().get(ModalDialogProperties.TITLE));
+        }
     }
 }

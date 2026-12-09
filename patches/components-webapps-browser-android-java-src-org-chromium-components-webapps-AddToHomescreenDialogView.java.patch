@@ -1,0 +1,22 @@
+diff --git a/components/webapps/browser/android/java/src/org/chromium/components/webapps/AddToHomescreenDialogView.java b/components/webapps/browser/android/java/src/org/chromium/components/webapps/AddToHomescreenDialogView.java
+index ef5877581c66db31ebfbfbd1c690fd64803fde1a..fe987a6f6a531c2dc5403fdcdc3ab9e5aff90385 100644
+--- a/components/webapps/browser/android/java/src/org/chromium/components/webapps/AddToHomescreenDialogView.java
++++ b/components/webapps/browser/android/java/src/org/chromium/components/webapps/AddToHomescreenDialogView.java
+@@ -47,7 +47,7 @@ import org.chromium.ui.modelutil.PropertyModel;
+ @NullMarked
+ public class AddToHomescreenDialogView
+         implements View.OnClickListener, ModalDialogProperties.Controller {
+-    private PropertyModel mDialogModel;
++    protected PropertyModel mDialogModel;
+     private final ModalDialogManager mModalDialogManager;
+     @VisibleForTesting protected AddToHomescreenViewDelegate mDelegate;
+ 
+@@ -229,7 +229,7 @@ public class AddToHomescreenDialogView
+         mIconView.setImageIcon(Icon.createWithAdaptiveBitmap(icon));
+     }
+ 
+-    void setType(@AppType int type) {
++    protected void setType(@AppType int type) {
+         mAppType = type;
+         resetAllVisibility();
+         switch (mAppType) {

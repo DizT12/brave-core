@@ -168,6 +168,7 @@ if (is_android) {
 
     deps = [
       "//base:unowned_user_data_java",
+      "//brave/browser/webapps/android:java",
       "//chrome/android:chrome_java",
       "//chrome/android/junit:chrome_junit_tests_helper",
       "//chrome/browser/tab:java",

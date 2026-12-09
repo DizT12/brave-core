@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/webapps/AppInstallMenuHandler.java b/chrome/android/java/src/org/chromium/chrome/browser/webapps/AppInstallMenuHandler.java
-index 2e35b10bb657ba070bf8378da11fedfadfa6c5b9..c8ce7cbd004ece3276542537cfeb3cfd76a17966 100644
+index 2e35b10bb657ba070bf8378da11fedfadfa6c5b9..69b5affbe12ff076a898f0a9d6f59230d1a1f732 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/webapps/AppInstallMenuHandler.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/webapps/AppInstallMenuHandler.java
 @@ -15,6 +15,7 @@ import org.chromium.base.Log;
@@ -27,3 +27,12 @@ index 2e35b10bb657ba070bf8378da11fedfadfa6c5b9..c8ce7cbd004ece3276542537cfeb3cfd
          boolean webAppInstalled =
                  WebappRegistry.getInstance().isAppInstalledForUrl(currentTab.getUrl());
  
+@@ -164,7 +166,7 @@ public class AppInstallMenuHandler {
+             }
+         }
+ 
+-        AddToHomescreenCoordinator.showForAppMenu(
++        BraveAddToHomescreenCoordinator.showForAppMenu(
+                 activity, windowAndroid, modalDialogManager, webContents, menuItemType);
+         return true;
+     }

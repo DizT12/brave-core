@@ -1,0 +1,23 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Let BraveAddToHomescreenDialogView retitle the dialog.
+    regex:
+      re_pattern: |-
+        private (PropertyModel mDialogModel;)
+      replace: |-
+        protected \1
+  - description: |-
+      Let BraveAddToHomescreenDialogView override setType.
+
+      setType resets the dialog title for each app type, so Brave's title has
+      to be reapplied after it.
+    regex:
+      re_pattern: |-
+        (void setType\()
+      replace: |-
+        protected \1
