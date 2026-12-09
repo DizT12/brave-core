@@ -1581,7 +1581,7 @@ void AIChatService::OnClientConnectionChanged(ConversationHandler* handler) {
   } else if (handler->IsAwaitingUserInput() &&
              !conversation_generation_state_.contains(uuid)) {
     conversation_generation_state_[uuid] =
-        mojom::ConversationGenerationState::kAwaitingUserInput;
+        mojom::ConversationGenerationState::kAwaitingPermission;
     NotifyConversationGenerationStateChanged();
   }
   QueueMaybeUnloadConversation(handler);
@@ -1802,7 +1802,7 @@ void AIChatService::MaybeMarkGenerationComplete(ConversationHandler* handler) {
   }
   const bool needs_approval = handler->IsAwaitingUserInput();
   if (needs_approval) {
-    it->second = mojom::ConversationGenerationState::kAwaitingUserInput;
+    it->second = mojom::ConversationGenerationState::kAwaitingPermission;
   } else if (handler->current_error() != mojom::APIError::None) {
     it->second = mojom::ConversationGenerationState::kFailed;
   } else if (handler->IsAwaitingUserReply()) {

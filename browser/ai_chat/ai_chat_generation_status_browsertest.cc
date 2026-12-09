@@ -59,7 +59,7 @@ constexpr std::string_view kNoRow = "no row";
 constexpr std::string_view kNoIndicator = "no indicator";
 constexpr std::string_view kGeneratingIndicator = "generating-indicator";
 constexpr std::string_view kCompletedIndicator = "completed-indicator";
-constexpr std::string_view kAwaitingUserInputIndicator =
+constexpr std::string_view kAwaitingPermissionIndicator =
     "row-state-indicator warning-triangle-filled";
 
 constexpr char kPermissionToolName[] = "permission_tool";
@@ -420,7 +420,7 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
   ASSERT_TRUE(WaitForRowIndicator(page, uuid, kGeneratingIndicator));
 
   RequestPermissionToolUse(std::move(response));
-  ASSERT_TRUE(WaitForRowIndicator(page, uuid, kAwaitingUserInputIndicator));
+  ASSERT_TRUE(WaitForRowIndicator(page, uuid, kAwaitingPermissionIndicator));
 
   const auto notifications = GetNotifications();
   ASSERT_EQ(notifications.size(), 1u);
@@ -444,7 +444,7 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
   content::RenderFrameHost* other_page = OpenFullPageOnNewChat();
   RequestPermissionToolUse(std::move(response));
   ASSERT_TRUE(
-      WaitForRowIndicator(other_page, uuid, kAwaitingUserInputIndicator));
+      WaitForRowIndicator(other_page, uuid, kAwaitingPermissionIndicator));
 
   NavigateToConversationUI(uuid);
   ASSERT_TRUE(WaitForRowIndicator(other_page, uuid, kNoIndicator));
@@ -490,13 +490,13 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
   content::RenderFrameHost* other_page = OpenFullPageOnNewChat();
   RequestPermissionToolUse(std::move(response));
   ASSERT_TRUE(
-      WaitForRowIndicator(other_page, uuid, kAwaitingUserInputIndicator));
+      WaitForRowIndicator(other_page, uuid, kAwaitingPermissionIndicator));
 
   NavigateToConversationUI(uuid);
   ASSERT_TRUE(WaitForRowIndicator(other_page, uuid, kNoIndicator));
   CloseConversationUI();
   ASSERT_TRUE(
-      WaitForRowIndicator(other_page, uuid, kAwaitingUserInputIndicator));
+      WaitForRowIndicator(other_page, uuid, kAwaitingPermissionIndicator));
 
   NavigateToConversationUI(uuid);
   ASSERT_TRUE(WaitForRowIndicator(other_page, uuid, kNoIndicator));
