@@ -573,4 +573,37 @@ TEST(SimulationRequestHelperUnitTest, PopulateRecentBlockhashSolana) {
   }
 }
 
+TEST(SimulationRequestHelperUnitTest, EncodeSimulateV1Call) {
+  for (bool eip1559 : {false, true}) {
+    SCOPED_TRACE(eip1559);
+
+    auto call = evm::EncodeSimulateV1Call(*GetCannedScanEVMTransactionParams(
+        eip1559, false, false, std::nullopt));
+    ASSERT_TRUE(call);
+    EXPECT_EQ(*call, base::test::ParseJsonDict(R"({
+      "from": "0xa92D461a9a988A7f11ec285d39783A637Fdd6ba4",
+      "to": "0x3535353535353535353535353535353535353535",
+      "value": "0xde0b6b3a7640000",
+      "data": "0x0a",
+      "gas": "0x5208"
+    })"));
+
+    // Plain sends have no data.
+    call = evm::EncodeSimulateV1Call(
+        *GetCannedScanEVMTransactionParams(eip1559, true, false, std::nullopt));
+    ASSERT_TRUE(call);
+    EXPECT_FALSE(call->contains("data"));
+
+    // Contract deployments have no recipient.
+    call = evm::EncodeSimulateV1Call(
+        *GetCannedScanEVMTransactionParams(eip1559, false, true, std::nullopt));
+    ASSERT_TRUE(call);
+    EXPECT_FALSE(call->contains("to"));
+    EXPECT_EQ(call->FindStr("data"), "0x0a");
+  }
+
+  EXPECT_FALSE(evm::EncodeSimulateV1Call(
+      *GetCannedScanSolanaTransactionParams(std::nullopt)));
+}
+
 }  // namespace brave_wallet

@@ -38,6 +38,17 @@ base::DictValue GetMetadata(const mojom::DappOriginInfoPtr& dapp_origin_info) {
   return metadata_object;
 }
 
+const mojom::TxData* GetEthTxData(const mojom::TransactionInfo& tx_info) {
+  const auto& tx_data_union = *tx_info.tx_data_union;
+  if (tx_data_union.is_eth_tx_data_1559()) {
+    return tx_data_union.get_eth_tx_data_1559()->base_data.get();
+  }
+  if (tx_data_union.is_eth_tx_data()) {
+    return tx_data_union.get_eth_tx_data().get();
+  }
+  return nullptr;
+}
+
 }  // namespace
 
 namespace evm {
@@ -120,6 +131,32 @@ std::optional<std::string> EncodeScanTransactionParams(
   params.Set("userAccount", from_address);
 
   return GetJSON(base::Value(std::move(params)));
+}
+
+std::optional<base::DictValue> EncodeSimulateV1Call(
+    const mojom::TransactionInfo& tx_info) {
+  const auto* tx_data = GetEthTxData(tx_info);
+  if (!tx_data) {
+    return std::nullopt;
+  }
+
+  base::DictValue call;
+  call.Set("from", tx_info.from_account_id->address);
+  // Contract deployments have no recipient.
+  if (!tx_data->to.empty() && tx_data->to != "0x") {
+    call.Set("to", tx_data->to);
+  }
+  if (!tx_data->value.empty()) {
+    call.Set("value", tx_data->value);
+  }
+  if (!tx_data->data.empty()) {
+    call.Set("data", ToHex(tx_data->data));
+  }
+  // Without a gas limit the node uses the block gas limit.
+  if (!tx_data->gas_limit.empty() && tx_data->gas_limit != "0x0") {
+    call.Set("gas", tx_data->gas_limit);
+  }
+  return call;
 }
 
 }  // namespace evm

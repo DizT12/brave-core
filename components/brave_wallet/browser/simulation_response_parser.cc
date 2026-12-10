@@ -5,15 +5,24 @@
 
 #include "brave/components/brave_wallet/browser/simulation_response_parser.h"
 
+#include <limits>
+#include <map>
 #include <optional>
+#include <set>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
+#include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
+#include "brave/components/brave_wallet/browser/brave_wallet_constants.h"
+#include "brave/components/brave_wallet/browser/eth_abi_decoder.h"
 #include "brave/components/brave_wallet/browser/simulation_responses.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
+#include "brave/components/brave_wallet/common/eth_abi_utils.h"
+#include "brave/components/brave_wallet/common/hex_utils.h"
 
 namespace brave_wallet {
 
@@ -704,6 +713,393 @@ mojom::EVMSimulationResponsePtr ParseSimulationResponse(
   }
 
   return simulation_response;
+}
+
+namespace {
+
+// Transfer(address,address,uint256). ERC-20 has 3 topics, ERC-721 has 4.
+// eth_simulateV1 with traceTransfers also emits it for native transfers from
+// kNativeEVMAssetContractAddress.
+constexpr char kTransferTopic[] =
+    "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+// Approval(address,address,uint256). ERC-20 has 3 topics, ERC-721 has 4.
+constexpr char kApprovalTopic[] =
+    "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925";
+// ApprovalForAll(address,address,bool)
+constexpr char kApprovalForAllTopic[] =
+    "0x17307eab39ab6107e8899845ad3d59bd9653f200f220920489ca2b5937696c31";
+// TransferSingle(address,address,address,uint256,uint256)
+constexpr char kTransferSingleTopic[] =
+    "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62";
+// TransferBatch(address,address,address,uint256[],uint256[])
+constexpr char kTransferBatchTopic[] =
+    "0x4a39dc06d4c0dbc64b70af90fd698a233a518aa5d07e595d983b8c0526c8f7fb";
+// WETH9 Deposit(address,uint256)
+constexpr char kDepositTopic[] =
+    "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c";
+// WETH9 Withdrawal(address,uint256)
+constexpr char kWithdrawalTopic[] =
+    "0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65";
+
+constexpr char kZeroAddress[] = "0x0000000000000000000000000000000000000000";
+
+// "0x" followed by a 32 byte word.
+constexpr size_t kTopicLength = 66;
+
+using AssetKind = mojom::EvmSimulationAssetKind;
+using ApprovalKind = mojom::EvmSimulationApprovalKind;
+
+// (kind, contract, token id)
+using AssetKey = std::tuple<AssetKind, std::string, uint256_t>;
+// (kind, contract, spender, token id)
+using ApprovalKey =
+    std::tuple<ApprovalKind, std::string, std::string, uint256_t>;
+// (from, to, amount)
+using Transfer = std::tuple<std::string, std::string, uint256_t>;
+
+struct Flow {
+  uint256_t incoming = 0;
+  uint256_t outgoing = 0;
+};
+
+bool IsNativeAsset(std::string_view address) {
+  return base::EqualsCaseInsensitiveASCII(address,
+                                          kNativeEVMAssetContractAddress);
+}
+
+std::optional<std::string> TopicToAddress(std::string_view topic) {
+  if (topic.size() != kTopicLength || !IsValidHexString(topic)) {
+    return std::nullopt;
+  }
+  return base::ToLowerASCII(base::StrCat({"0x", topic.substr(26)}));
+}
+
+// Decodes a 3-topic Transfer(address,address,uint256) log, as emitted by
+// ERC-20 tokens and by traceTransfers for native transfers.
+std::optional<Transfer> DecodeErc20Transfer(const Log& log) {
+  if (log.topics.size() != 3 ||
+      !base::EqualsCaseInsensitiveASCII(log.topics[0], kTransferTopic)) {
+    return std::nullopt;
+  }
+  auto from = TopicToAddress(log.topics[1]);
+  auto to = TopicToAddress(log.topics[2]);
+  auto amount = HexValueToUint256(log.data);
+  if (!from || !to || !amount) {
+    return std::nullopt;
+  }
+  return Transfer{std::move(*from), std::move(*to), *amount};
+}
+
+// Converts a decoded uint256, or array of them, to a list.
+std::optional<std::vector<uint256_t>> ToUint256List(const base::Value& value) {
+  const auto* list = value.GetIfList();
+  if (!list) {
+    auto number = value.GetIfStr();
+    auto parsed = number ? HexValueToUint256(*number) : std::nullopt;
+    return parsed ? std::optional(std::vector<uint256_t>{*parsed})
+                  : std::nullopt;
+  }
+  std::vector<uint256_t> result;
+  for (const auto& item : *list) {
+    auto number = item.GetIfStr();
+    auto parsed = number ? HexValueToUint256(*number) : std::nullopt;
+    if (!parsed) {
+      return std::nullopt;
+    }
+    result.push_back(*parsed);
+  }
+  return result;
+}
+
+// Decodes the (ids, values) of an ERC-1155 TransferSingle or TransferBatch
+// event.
+std::optional<std::pair<std::vector<uint256_t>, std::vector<uint256_t>>>
+DecodeErc1155TransferData(std::string_view data, bool batch) {
+  auto bytes = PrefixedHexStringToBytes(data);
+  if (!bytes) {
+    return std::nullopt;
+  }
+  auto element_type = [batch] {
+    return batch ? eth_abi::Array().SetArrayType(eth_abi::Uint(256)).build()
+                 : eth_abi::Uint(256);
+  };
+  auto decoded = ABIDecode(eth_abi::Tuple()
+                               .AddTupleType(element_type())
+                               .AddTupleType(element_type())
+                               .build(),
+                           *bytes);
+  if (!decoded || decoded->size() != 2) {
+    return std::nullopt;
+  }
+  auto ids = ToUint256List((*decoded)[0]);
+  auto values = ToUint256List((*decoded)[1]);
+  if (!ids || !values || ids->size() != values->size()) {
+    return std::nullopt;
+  }
+  return std::make_pair(std::move(*ids), std::move(*values));
+}
+
+bool CheckedAdd(uint256_t& sum, uint256_t value) {
+  uint256_t result = sum + value;
+  if (result < sum) {
+    return false;
+  }
+  sum = result;
+  return true;
+}
+
+class SimulationAggregator {
+ public:
+  explicit SimulationAggregator(std::string account)
+      : account_(std::move(account)) {}
+
+  void AddLogs(const std::vector<Log>& logs) {
+    // WETH9 Deposit and Withdrawal events are only trusted when paired with
+    // the native transfer they account for, since other contracts reuse the
+    // same event signatures.
+    std::set<Transfer> native_transfers;
+    for (const auto& log : logs) {
+      if (IsNativeAsset(log.address)) {
+        if (auto transfer = DecodeErc20Transfer(log)) {
+          native_transfers.insert(std::move(*transfer));
+        }
+      }
+    }
+    for (size_t i = 0; i < logs.size(); ++i) {
+      AddLog(logs, i, native_transfers);
+    }
+  }
+
+  mojom::EvmSimulationResultPtr TakeResult() {
+    auto result = mojom::EvmSimulationResult::New();
+    result->success = true;
+    for (const auto& [key, flow] : flows_) {
+      // Only forged logs can overflow an asset's totals. Dropping just that
+      // asset keeps the others, such as a real drain, visible.
+      if (flow.incoming == flow.outgoing || overflowed_assets_.contains(key)) {
+        continue;
+      }
+      const auto& [kind, contract, token_id] = key;
+      const bool is_incoming = flow.incoming > flow.outgoing;
+      const bool is_nft =
+          kind == AssetKind::kErc721 || kind == AssetKind::kErc1155;
+      result->balance_changes.push_back(mojom::EvmSimulationBalanceChange::New(
+          kind, contract, is_nft ? Uint256ValueToHex(token_id) : "",
+          Uint256ValueToHex(is_incoming ? flow.incoming - flow.outgoing
+                                        : flow.outgoing - flow.incoming),
+          is_incoming));
+    }
+    for (auto& [key, approval] : approvals_) {
+      result->approvals.push_back(std::move(approval));
+    }
+    return result;
+  }
+
+ private:
+  void AddLog(const std::vector<Log>& logs,
+              size_t index,
+              const std::set<Transfer>& native_transfers) {
+    const Log& log = logs[index];
+    if (log.topics.empty()) {
+      return;
+    }
+    const auto& topics = log.topics;
+    auto topic_is = [&topics](std::string_view expected) {
+      return base::EqualsCaseInsensitiveASCII(topics[0], expected);
+    };
+
+    if (topic_is(kTransferTopic) && topics.size() == 3) {
+      if (auto transfer = DecodeErc20Transfer(log)) {
+        const auto& [from, to, amount] = *transfer;
+        if (IsNativeAsset(log.address)) {
+          AddTransfer(AssetKind::kNative, "", 0, from, to, amount);
+        } else {
+          AddTransfer(AssetKind::kErc20, log.address, 0, from, to, amount);
+        }
+      }
+      return;
+    }
+
+    if (topic_is(kTransferTopic) && topics.size() == 4) {
+      auto from = TopicToAddress(topics[1]);
+      auto to = TopicToAddress(topics[2]);
+      auto token_id = HexValueToUint256(topics[3]);
+      if (from && to && token_id) {
+        AddTransfer(AssetKind::kErc721, log.address, *token_id, *from, *to, 1);
+      }
+      return;
+    }
+
+    const bool is_batch = topic_is(kTransferBatchTopic);
+    if ((is_batch || topic_is(kTransferSingleTopic)) && topics.size() == 4) {
+      auto from = TopicToAddress(topics[2]);
+      auto to = TopicToAddress(topics[3]);
+      auto transfers = DecodeErc1155TransferData(log.data, is_batch);
+      if (!from || !to || !transfers) {
+        return;
+      }
+      const auto& [ids, values] = *transfers;
+      for (size_t i = 0; i < ids.size(); ++i) {
+        AddTransfer(AssetKind::kErc1155, log.address, ids[i], *from, *to,
+                    values[i]);
+      }
+      return;
+    }
+
+    if (topic_is(kDepositTopic) && topics.size() == 2) {
+      auto to = TopicToAddress(topics[1]);
+      auto amount = HexValueToUint256(log.data);
+      if (to && amount &&
+          native_transfers.contains(
+              {*to, base::ToLowerASCII(log.address), *amount})) {
+        AddTransfer(AssetKind::kErc20, log.address, 0, kZeroAddress, *to,
+                    *amount);
+      }
+      return;
+    }
+
+    if (topic_is(kWithdrawalTopic) && topics.size() == 2) {
+      auto from = TopicToAddress(topics[1]);
+      auto amount = HexValueToUint256(log.data);
+      if (from && amount &&
+          native_transfers.contains(
+              {base::ToLowerASCII(log.address), *from, *amount})) {
+        AddTransfer(AssetKind::kErc20, log.address, 0, *from, kZeroAddress,
+                    *amount);
+      }
+      return;
+    }
+
+    if (topic_is(kApprovalTopic) &&
+        (topics.size() == 3 || topics.size() == 4)) {
+      auto owner = TopicToAddress(topics[1]);
+      auto spender = TopicToAddress(topics[2]);
+      if (!owner || !spender || *owner != account_) {
+        return;
+      }
+      if (topics.size() == 3) {
+        auto amount = HexValueToUint256(log.data);
+        if (!amount) {
+          return;
+        }
+        // Many tokens re-emit Approval with the remaining allowance when a
+        // spender calls transferFrom. That only updates a grant made earlier
+        // in this call. A spend can't leave an unlimited allowance, so that is
+        // always a grant.
+        if (*amount != std::numeric_limits<uint256_t>::max() &&
+            IsNextToTransferFromAccount(logs, index) &&
+            !approvals_.contains(MakeApprovalKey(ApprovalKind::kErc20,
+                                                 log.address, *spender, 0))) {
+          return;
+        }
+        SetApproval(ApprovalKind::kErc20, log.address, *spender, 0,
+                    Uint256ValueToHex(*amount), true);
+        return;
+      }
+      auto token_id = HexValueToUint256(topics[3]);
+      if (!token_id) {
+        return;
+      }
+      // Approving the zero address clears the token's approval, as transfers
+      // do.
+      if (*spender == kZeroAddress) {
+        approvals_.erase(MakeApprovalKey(ApprovalKind::kErc721, log.address,
+                                         *spender, *token_id));
+        return;
+      }
+      SetApproval(ApprovalKind::kErc721, log.address, *spender, *token_id, "",
+                  true);
+      return;
+    }
+
+    if (topic_is(kApprovalForAllTopic) && topics.size() == 3) {
+      auto owner = TopicToAddress(topics[1]);
+      auto spender = TopicToAddress(topics[2]);
+      auto approved = HexValueToUint256(log.data);
+      if (owner && spender && approved && *owner == account_) {
+        SetApproval(ApprovalKind::kApprovalForAll, log.address, *spender, 0, "",
+                    *approved != 0);
+      }
+    }
+  }
+
+  void AddTransfer(AssetKind kind,
+                   std::string_view contract,
+                   uint256_t token_id,
+                   std::string_view from,
+                   std::string_view to,
+                   uint256_t amount) {
+    if (from != account_ && to != account_) {
+      return;
+    }
+    AssetKey key{kind, base::ToLowerASCII(contract), token_id};
+    auto& flow = flows_[key];
+    if ((from == account_ && !CheckedAdd(flow.outgoing, amount)) ||
+        (to == account_ && !CheckedAdd(flow.incoming, amount))) {
+      overflowed_assets_.insert(std::move(key));
+    }
+  }
+
+  // Whether a log next to `index` is a Transfer of the same ERC-20 token out
+  // of the account, as transferFrom emits alongside its Approval.
+  bool IsNextToTransferFromAccount(const std::vector<Log>& logs,
+                                   size_t index) const {
+    auto is_transfer_from_account = [&](size_t i) {
+      if (i >= logs.size() || !base::EqualsCaseInsensitiveASCII(
+                                  logs[i].address, logs[index].address)) {
+        return false;
+      }
+      auto transfer = DecodeErc20Transfer(logs[i]);
+      return transfer && std::get<0>(*transfer) == account_;
+    };
+    return (index > 0 && is_transfer_from_account(index - 1)) ||
+           is_transfer_from_account(index + 1);
+  }
+
+  // An ERC-721 token has one approved address, so its key leaves out the
+  // spender.
+  static ApprovalKey MakeApprovalKey(ApprovalKind kind,
+                                     std::string_view contract,
+                                     const std::string& spender,
+                                     uint256_t token_id) {
+    return {kind, base::ToLowerASCII(contract),
+            kind == ApprovalKind::kErc721 ? "" : spender, token_id};
+  }
+
+  void SetApproval(ApprovalKind kind,
+                   std::string_view contract,
+                   const std::string& spender,
+                   uint256_t token_id,
+                   std::string amount,
+                   bool approved) {
+    approvals_.insert_or_assign(
+        MakeApprovalKey(kind, contract, spender, token_id),
+        mojom::EvmSimulationApproval::New(
+            kind, base::ToLowerASCII(contract), spender,
+            kind == ApprovalKind::kErc721 ? Uint256ValueToHex(token_id) : "",
+            std::move(amount), approved));
+  }
+
+  const std::string account_;
+  std::map<AssetKey, Flow> flows_;
+  std::set<AssetKey> overflowed_assets_;
+  std::map<ApprovalKey, mojom::EvmSimulationApprovalPtr> approvals_;
+};
+
+}  // namespace
+
+mojom::EvmSimulationResultPtr ParseEthSimulateV1CallResult(
+    const EthSimulateV1CallResult& call,
+    std::string_view account_address) {
+  if (!call.success) {
+    auto result = mojom::EvmSimulationResult::New();
+    result->revert_reason = call.revert_reason;
+    return result;
+  }
+
+  SimulationAggregator aggregator(base::ToLowerASCII(account_address));
+  aggregator.AddLogs(call.logs);
+  return aggregator.TakeResult();
 }
 
 }  // namespace evm

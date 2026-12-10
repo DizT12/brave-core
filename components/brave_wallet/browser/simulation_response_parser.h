@@ -8,8 +8,10 @@
 
 #include <optional>
 #include <string>
+#include <string_view>
 
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
+#include "brave/components/brave_wallet/common/brave_wallet_types.h"
 
 namespace brave_wallet {
 
@@ -18,6 +20,12 @@ namespace evm {
 mojom::EVMSimulationResponsePtr ParseSimulationResponse(
     const base::Value& json_value,
     const std::string& user_account);
+
+// Computes an eth_simulateV1 call's net balance changes and approvals for
+// `account_address` from its event logs.
+mojom::EvmSimulationResultPtr ParseEthSimulateV1CallResult(
+    const EthSimulateV1CallResult& call,
+    std::string_view account_address);
 
 }  // namespace evm
 

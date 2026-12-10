@@ -69,6 +69,19 @@ struct Log {
   uint32_t transaction_index{0u};
 };
 
+// One call's result from eth_simulateV1. Only `address`, `topics` and `data`
+// are set on its logs.
+struct EthSimulateV1CallResult {
+  EthSimulateV1CallResult();
+  ~EthSimulateV1CallResult();
+  EthSimulateV1CallResult(const EthSimulateV1CallResult&);
+  EthSimulateV1CallResult(EthSimulateV1CallResult&&);
+
+  bool success{false};
+  std::string revert_reason;
+  std::vector<Log> logs;
+};
+
 struct TransactionReceipt {
   TransactionReceipt();
   ~TransactionReceipt();

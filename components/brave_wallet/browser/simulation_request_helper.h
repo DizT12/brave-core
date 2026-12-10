@@ -9,6 +9,7 @@
 #include <optional>
 #include <string>
 
+#include "base/values.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 
 namespace brave_wallet {
@@ -18,6 +19,10 @@ namespace evm {
 std::optional<std::string> EncodeScanTransactionParams(
     const mojom::TransactionInfo& tx_info,
     const std::string& from_address);
+
+// Encodes an EVM transaction as an eth_simulateV1 call object.
+std::optional<base::DictValue> EncodeSimulateV1Call(
+    const mojom::TransactionInfo& tx_info);
 
 }  // namespace evm
 
