@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabStateBrowserControlsVisibilityDelegate.java b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabStateBrowserControlsVisibilityDelegate.java
-index 1b1ceb717cf3e9a625d9883afe9374faa87eb1a3..4d86d790ea94cba76d0efe27ee5d93e34f506db0 100644
+index 8e6358015fa145096ba85952bfd5f58d550f9a9e..1046d2dc0a489fde7ddea0e46896f98f30d69bff 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabStateBrowserControlsVisibilityDelegate.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabStateBrowserControlsVisibilityDelegate.java
 @@ -22,6 +22,7 @@ import org.chromium.base.metrics.RecordHistogram;
@@ -10,12 +10,12 @@ index 1b1ceb717cf3e9a625d9883afe9374faa87eb1a3..4d86d790ea94cba76d0efe27ee5d93e3
  import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider;
  import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider.ControlsPosition;
  import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProviderSupplier;
-@@ -290,7 +291,7 @@ public class TabStateBrowserControlsVisibilityDelegate extends BrowserControlsVi
-         }
-         // TODO(tedchoc): AccessibilityUtil and DeviceClassManager checks do not belong in Tab
-         //                logic.  They should be moved to application level checks.
--        if (ChromeAccessibilityUtil.get().isAccessibilityEnabled()) {
-+        if (ChromeAccessibilityUtil.get().isAccessibilityEnabled() && BraveAccessibilityUtils.shouldLockToolbarForAccessibility()) {
-             flags |= (1 << (int) LockReason.A11Y_ENABLED);
-         }
-         if (!DeviceClassManager.enableFullscreen()) {
+@@ -283,7 +284,7 @@ public final class TabStateBrowserControlsVisibilityDelegate
+                         && !mIsFullscreenWaitingForLoad
+                         // TODO(tedchoc): AccessibilityUtil and DeviceClassManager checks do not
+                         // belong in Tab logic. They should be moved to application level checks.
+-                        && !ChromeAccessibilityUtil.get().isAccessibilityEnabled()
++                        && !(ChromeAccessibilityUtil.get().isAccessibilityEnabled() && BraveAccessibilityUtils.shouldLockToolbarForAccessibility())
+                         && DeviceClassManager.enableFullscreen();
+ 
+         if (recordMetrics) {
