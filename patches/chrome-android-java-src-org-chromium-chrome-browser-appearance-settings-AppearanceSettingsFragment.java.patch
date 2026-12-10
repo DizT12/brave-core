@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/appearance/settings/AppearanceSettingsFragment.java b/chrome/android/java/src/org/chromium/chrome/browser/appearance/settings/AppearanceSettingsFragment.java
-index 32d47b979afa323b1e109a39c6b358c5049be9c9..4ac1aa15c63a42a770dc705ae7f8ffbf5a648ff2 100644
+index 3e21681f315355da79a987e578b0afbd9fdd4d8e..c379fa77e5b2b8dede66d3d10a73d98bb2701cbc 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/appearance/settings/AppearanceSettingsFragment.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/appearance/settings/AppearanceSettingsFragment.java
 @@ -527,7 +527,7 @@ public class AppearanceSettingsFragment extends ChromeBaseSettingsFragment

@@ -1,5 +1,5 @@
 diff --git a/front_end/panels/application/BUILD.gn b/front_end/panels/application/BUILD.gn
-index e7e159445f8437e9e90ecedddcde7ce5393d1865..9a62949de05fa18145c6413c581684523caa46c7 100644
+index 1ea57b96baa169468c095e9b24c4cc85bd8bf7b2..0577b3d7b52488fd2e9ca02a6aca9491b7576c2a 100644
 --- a/front_end/panels/application/BUILD.gn
 +++ b/front_end/panels/application/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index e7e159445f8437e9e90ecedddcde7ce5393d1865..9a62949de05fa18145c6413c58168452
  import("../../../scripts/build/ninja/devtools_entrypoint.gni")
  import("../../../scripts/build/ninja/devtools_module.gni")
  import("../../../scripts/build/ninja/generate_css.gni")
-@@ -208,6 +209,7 @@ devtools_ui_module("unittests") {
+@@ -209,6 +210,7 @@ devtools_ui_module("unittests") {
      "WebMCPView.test.ts",
      "preloading/PreloadingView.test.ts",
    ]

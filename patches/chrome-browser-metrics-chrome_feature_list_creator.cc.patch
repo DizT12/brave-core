@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/metrics/chrome_feature_list_creator.cc b/chrome/browser/metrics/chrome_feature_list_creator.cc
-index 19001ca39dd0d3b4319e49082495ef67e0be420a..101a20f12ef6a82658e135ef1b9f4162ee0abd49 100644
+index 044868519209aef5482e191674907c2f72a88e01..d6c79533a2eaf30a9a1106bf92995e298f093865 100644
 --- a/chrome/browser/metrics/chrome_feature_list_creator.cc
 +++ b/chrome/browser/metrics/chrome_feature_list_creator.cc
-@@ -217,6 +217,7 @@ ChromeFeatureListCreator::GetOrCreateMetricsServicesManager() {
+@@ -187,6 +187,7 @@ ChromeFeatureListCreator::GetOrCreateMetricsServicesManager() {
      if (installer_initial_prefs_) {
        initial_seed = first_run::ExtractVariationsSeedFromInitialPrefs(
            *installer_initial_prefs_);

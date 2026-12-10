@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.h b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.h
-index abe1e4c3bc7ca0419d11799a791aff00f4cbae62..cca183805d5c5dd99e3c88e04173715ec9d981fd 100644
+index 286b74a75fba9a5063404036c4ef19cbaf4d2947..5c96b0e8b6fb186bd881238d159a4260861178e5 100644
 --- a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.h
 +++ b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.h
 @@ -128,6 +128,14 @@ class CustomizeChromeUI

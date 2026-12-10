@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/profiles/BUILD.gn b/chrome/browser/ui/views/profiles/BUILD.gn
-index d438a8477d74de4681f7966cc0d90e9a783c6377..7a5a9ea36c07968294caff97428e71c89a291d06 100644
+index 24bfab5ee700e9e6443ca8404ffff815d3afbb80..1799bc6670113e3f58b1c9a3075aba0f90e8c926 100644
 --- a/chrome/browser/ui/views/profiles/BUILD.gn
 +++ b/chrome/browser/ui/views/profiles/BUILD.gn
 @@ -2,6 +2,7 @@

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/ui_features.cc b/chrome/browser/ui/ui_features.cc
-index 804a67d5359e2b4e522d7c7673a657a88678f224..f0dbbcc822b925375989273d4e858f4ba501d874 100644
+index 4ad10dc92ab29b8cff856d9b9578eab669a09a5c..e8d578f9a7c3970308f3c632b269b543ac246ad4 100644
 --- a/chrome/browser/ui/ui_features.cc
 +++ b/chrome/browser/ui/ui_features.cc
 @@ -128,7 +128,7 @@ BASE_FEATURE_PARAM(int,
@@ -29,7 +29,7 @@ index 804a67d5359e2b4e522d7c7673a657a88678f224..f0dbbcc822b925375989273d4e858f4b
  
  BASE_FEATURE(kSeparateDefaultAndPinPrompt,
  #if BUILDFLAG(IS_WIN)
-@@ -354,13 +354,8 @@ BASE_FEATURE(kNewTabButtonContextMenu, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -350,13 +350,8 @@ BASE_FEATURE(kTabCopyLinks, base::FEATURE_DISABLED_BY_DEFAULT);
  
  // Enables preview images in tab-hover cards.
  // https://crbug.com/41439486
@@ -45,7 +45,7 @@ index 804a67d5359e2b4e522d7c7673a657a88678f224..f0dbbcc822b925375989273d4e858f4b
  
  BASE_FEATURE(kTabModalUsesDesktopWidget, base::FEATURE_DISABLED_BY_DEFAULT);
  
-@@ -438,7 +433,7 @@ BASE_FEATURE(kNonMilestoneUpdateToast, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -423,7 +418,7 @@ BASE_FEATURE(kNonMilestoneUpdateToast, base::FEATURE_ENABLED_BY_DEFAULT);
  BASE_FEATURE(kRespectShouldTriggerSessionRestoreOnDesktop,
               base::FEATURE_ENABLED_BY_DEFAULT);
  

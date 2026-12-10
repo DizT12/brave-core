@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/resources/settings/people_page/sync_account_control.ts b/chrome/browser/resources/settings/people_page/sync_account_control.ts
-index 367869b3ccae6fd18fdc96b91876b2fcfcec872f..35263888733feacdf8155774cb81cef5791af624 100644
+index 313477bc2322ea98db959bf7efac047c640e97f5..e679f7b6660356866ace41e1da067c5bbcc53a69 100644
 --- a/chrome/browser/resources/settings/people_page/sync_account_control.ts
 +++ b/chrome/browser/resources/settings/people_page/sync_account_control.ts
-@@ -856,5 +856,3 @@ declare global {
+@@ -865,5 +865,3 @@ declare global {
    }
  }
  

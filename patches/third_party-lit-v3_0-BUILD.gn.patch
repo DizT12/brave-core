@@ -1,5 +1,5 @@
 diff --git a/third_party/lit/v3_0/BUILD.gn b/third_party/lit/v3_0/BUILD.gn
-index b44022ebd3214d3206ae38130031c548897ad49a..b1d84847953b8abc5074443afc01c9184f30dbad 100644
+index 5d769f27b91bf43528bcd2d0ba0f0437b701b3c4..734867b6c4ef6f3efe5c689fcbbd97f6eb2dbf33 100644
 --- a/third_party/lit/v3_0/BUILD.gn
 +++ b/third_party/lit/v3_0/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -18,7 +18,7 @@ index b44022ebd3214d3206ae38130031c548897ad49a..b1d84847953b8abc5074443afc01c918
      "//chrome/browser/resources/about_sys:build_ts",
      "//chrome/browser/resources/access_code_cast:build_ts",
      "//chrome/browser/resources/actor_overlay:build_ts",
-@@ -192,6 +194,7 @@ ts_library("build_ts") {
+@@ -194,6 +196,7 @@ ts_library("build_ts") {
      "//ui/webui/resources/cr_elements:build_ts",
      "//ui/webui/resources/tools:webui_resources_tools_python_unittests",
    ]

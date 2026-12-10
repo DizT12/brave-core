@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-index b31f9690bde9bee01123d459a949645a56c01f89..f82ad0644ef4dc103b87c5ad84febe2fa26955aa 100644
+index 04d795f3d17175fb968a1349277bd61d581afbed..0a1dc7a819ce2c33041cd48ef57ab3169ad217be 100644
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
 @@ -185,6 +185,14 @@
@@ -156,7 +156,7 @@ index b31f9690bde9bee01123d459a949645a56c01f89..f82ad0644ef4dc103b87c5ad84febe2f
        status: {"default": "stable"},
      },
      {
-@@ -3889,6 +3921,8 @@
+@@ -3896,6 +3928,8 @@
      {
        // Gates the navigator.globalPrivacyControl JavaScript API.
        name: "GlobalPrivacyControlApi",
@@ -165,7 +165,7 @@ index b31f9690bde9bee01123d459a949645a56c01f89..f82ad0644ef4dc103b87c5ad84febe2f
        status: "stable",
      },
      {
-@@ -4355,6 +4389,8 @@
+@@ -4362,6 +4396,8 @@
      {
        // https://chromestatus.com/feature/5152834368700416
        name: "InstallElement",
@@ -174,7 +174,7 @@ index b31f9690bde9bee01123d459a949645a56c01f89..f82ad0644ef4dc103b87c5ad84febe2f
        status: {
          "Android": "",
          "iOS": "",
-@@ -4460,7 +4496,8 @@
+@@ -4467,7 +4503,8 @@
          "Android": "stable",
          "default": "",
        },
@@ -184,7 +184,7 @@ index b31f9690bde9bee01123d459a949645a56c01f89..f82ad0644ef4dc103b87c5ad84febe2f
        copied_from_base_feature_if: "overridden",
      },
      {
-@@ -5730,6 +5767,8 @@
+@@ -5737,6 +5774,8 @@
        //
        // It also has some feature params defined throughout the codebase.
        name: "Prerender2",
@@ -193,7 +193,7 @@ index b31f9690bde9bee01123d459a949645a56c01f89..f82ad0644ef4dc103b87c5ad84febe2f
        status: "stable",
      },
      {
-@@ -5807,11 +5846,15 @@
+@@ -5814,11 +5853,15 @@
      },
      {
        name: "ProfilerAPI",
@@ -209,7 +209,7 @@ index b31f9690bde9bee01123d459a949645a56c01f89..f82ad0644ef4dc103b87c5ad84febe2f
        origin_trial_feature_name: "JSSelfProfilingInDedicatedWorker",
        status: "experimental",
      },
-@@ -5938,6 +5981,8 @@
+@@ -5945,6 +5988,8 @@
      // but we still keep this flag for future phase tests.
      {
        name: "ReduceUserAgentMinorVersion",
@@ -218,7 +218,7 @@ index b31f9690bde9bee01123d459a949645a56c01f89..f82ad0644ef4dc103b87c5ad84febe2f
        status: "stable",
      },
      {
-@@ -7731,7 +7776,8 @@
+@@ -7746,7 +7791,8 @@
          "Android": "stable",
          "default": "",
        },
@@ -228,7 +228,7 @@ index b31f9690bde9bee01123d459a949645a56c01f89..f82ad0644ef4dc103b87c5ad84febe2f
        copied_from_base_feature_if: "overridden",
      },
      {
-@@ -7919,6 +7965,8 @@
+@@ -7934,6 +7980,8 @@
      },
      {
        name: "UserMediaElement",
@@ -237,7 +237,7 @@ index b31f9690bde9bee01123d459a949645a56c01f89..f82ad0644ef4dc103b87c5ad84febe2f
        status: "stable",
        public: true,
      },
-@@ -8065,6 +8113,8 @@
+@@ -8080,6 +8128,8 @@
      {
        // https://chromestatus.com/feature/5183481574850560
        name: "WebAppInstallation",
@@ -246,7 +246,7 @@ index b31f9690bde9bee01123d459a949645a56c01f89..f82ad0644ef4dc103b87c5ad84febe2f
        status: {
          "Android": "",
          "iOS": "",
-@@ -8400,6 +8450,7 @@
+@@ -8415,6 +8465,7 @@
        origin_trial_feature_name: "WebMCP",
        origin_trial_allows_third_party: true,
        public: true,
@@ -254,7 +254,7 @@ index b31f9690bde9bee01123d459a949645a56c01f89..f82ad0644ef4dc103b87c5ad84febe2f
        base_feature_status: "enabled",
        copied_from_base_feature_if: "overridden",
        // Note that `depends_on` isn't supported by origin trials.
-@@ -8409,7 +8460,7 @@
+@@ -8424,7 +8475,7 @@
          "WebMCPFormAssociatedCustomElements",
          "WebMCPv2"
        ],
@@ -263,7 +263,7 @@ index b31f9690bde9bee01123d459a949645a56c01f89..f82ad0644ef4dc103b87c5ad84febe2f
      },
      {
        name: "WebMCPContinuations",
-@@ -8875,5 +8926,10 @@
+@@ -8890,5 +8941,10 @@
        // crbug.com/435623334.
        name: "XSLTSpecialTrial",
      },

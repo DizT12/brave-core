@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/common/tab_collection_node.h b/chrome/browser/ui/views/tabs/common/tab_collection_node.h
-index ba41690581cd760cc5d9372f62b76cbeb4276db6..7544175d1e9aeacdf73b9e86c9cf06654b55dcbc 100644
+index 1a6ad6df84d08856ceaecd06b33b0a4c3b33acd5..b86e871b77002398c6fba2c828ad033762202a6d 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_collection_node.h
 +++ b/chrome/browser/ui/views/tabs/common/tab_collection_node.h
-@@ -34,7 +34,8 @@ class TabCollectionNode {
+@@ -37,7 +37,8 @@ class TabCollectionNode {
   public:
    // Keep the same as TabCollection::Type with a tab.
    // LINT.IfChange(TYPE)

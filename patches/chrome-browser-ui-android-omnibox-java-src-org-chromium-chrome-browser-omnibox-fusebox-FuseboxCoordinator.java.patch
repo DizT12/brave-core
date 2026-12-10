@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/fusebox/FuseboxCoordinator.java b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/fusebox/FuseboxCoordinator.java
-index 8674ac3a92cb2f27562cd1779843acf0d4da4bac..c5a299bd69834facc97c0b9232acc50cd0c59830 100644
+index 918ee2575e41e7c17ec49a8a225449b8a488dbec..e5e6a99332f170721c4b193d22cba5d359e468bc 100644
 --- a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/fusebox/FuseboxCoordinator.java
 +++ b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/fusebox/FuseboxCoordinator.java
-@@ -453,6 +453,9 @@ public class FuseboxCoordinator implements TemplateUrlServiceObserver {
+@@ -459,6 +459,9 @@ public class FuseboxCoordinator implements TemplateUrlServiceObserver {
      // TemplateUrlServiceObserver
      @Override
      public void onTemplateURLServiceChanged() {

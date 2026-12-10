@@ -1,5 +1,5 @@
 diff --git a/components/search/ntp_features.cc b/components/search/ntp_features.cc
-index 480fc3c08201c2f28c5f435f2ff8e6c26e6fc69e..2ad3016c6afde8a733da18fee5f286c48ff24389 100644
+index bf91423ba041ca3d23426833208a7a68ba7eaf19..bece9b407263530189f3a589fb8d7521c680eb0a 100644
 --- a/components/search/ntp_features.cc
 +++ b/components/search/ntp_features.cc
 @@ -23,17 +23,13 @@ BASE_FEATURE(kCustomizeChromeRefresh, base::FEATURE_DISABLED_BY_DEFAULT);
@@ -23,7 +23,7 @@ index 480fc3c08201c2f28c5f435f2ff8e6c26e6fc69e..2ad3016c6afde8a733da18fee5f286c4
  
  // If enabled, shows entry point on Customize Chrome Side Panel's Appearance
  // page for Wallpaper Search.";
-@@ -78,28 +74,20 @@ BASE_FEATURE(kRealboxVirtualFocusNavigation, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -78,28 +74,20 @@ BASE_FEATURE(kRealboxVirtualFocusNavigation, base::FEATURE_ENABLED_BY_DEFAULT);
  
  // If enabled, alpha NTP backgrounds will show in Customize Chrome.
  // This is a development switch. Keep indefinitely.

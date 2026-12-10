@@ -1,5 +1,5 @@
 diff --git a/components/feature_engagement/public/feature_constants.cc b/components/feature_engagement/public/feature_constants.cc
-index b9ab05edffad913de1bd410813a55df04dd5d0f1..100925a6994ef7bb76125dac42e86c415de7d473 100644
+index 1d822266581864c956bad1e538063d62bd4e09bd..4463db52c97df61babd3f922f297e8e95746051c 100644
 --- a/components/feature_engagement/public/feature_constants.cc
 +++ b/components/feature_engagement/public/feature_constants.cc
 @@ -89,9 +89,9 @@ BASE_FEATURE(kIPHDictationFeature,
@@ -91,7 +91,7 @@ index b9ab05edffad913de1bd410813a55df04dd5d0f1..100925a6994ef7bb76125dac42e86c41
  constinit const base::FeatureParam<int>
      kIPHVerticalTabstripTutorialMinTabsParam{
          &kIPHVerticalTabstripTutorialFeature, "x_min_tabs_for_promo", 20};
-@@ -334,9 +334,9 @@ BASE_FEATURE(kIPHSideSearchPageActionLabelFeature,
+@@ -346,9 +346,9 @@ BASE_FEATURE(kIPHSideSearchPageActionLabelFeature,
  BASE_FEATURE(kIPHPwaQuietNotificationFeature,
               "IPH_PwaQuietNotification",
               base::FEATURE_ENABLED_BY_DEFAULT);
@@ -103,7 +103,7 @@ index b9ab05edffad913de1bd410813a55df04dd5d0f1..100925a6994ef7bb76125dac42e86c41
  BASE_FEATURE(kIPHTabGroupsSaveV2CloseGroupFeature,
               "IPH_TabGroupsSaveV2CloseGroup",
               base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -367,9 +367,9 @@ BASE_FEATURE(kIPHPriceTrackingInSidePanelFeature,
+@@ -379,9 +379,9 @@ BASE_FEATURE(kIPHPriceTrackingInSidePanelFeature,
  BASE_FEATURE(kIPHBackNavigationMenuFeature,
               "IPH_BackNavigationMenu",
               base::FEATURE_DISABLED_BY_DEFAULT);
@@ -115,7 +115,7 @@ index b9ab05edffad913de1bd410813a55df04dd5d0f1..100925a6994ef7bb76125dac42e86c41
  #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_APPLE) || BUILDFLAG(IS_LINUX) ||
          // BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_FUCHSIA)
  
-@@ -1074,9 +1074,9 @@ BASE_FEATURE(kIPHAutofillExternalAccountProfileSuggestionFeature,
+@@ -1092,9 +1092,9 @@ BASE_FEATURE(kIPHAutofillExternalAccountProfileSuggestionFeature,
  BASE_FEATURE(kIPHAutofillHomeWorkProfileSuggestionFeature,
               "IPH_AutofillHomeWorkProfileSuggestion",
               base::FEATURE_ENABLED_BY_DEFAULT);

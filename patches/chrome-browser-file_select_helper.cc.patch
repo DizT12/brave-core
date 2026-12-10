@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/file_select_helper.cc b/chrome/browser/file_select_helper.cc
-index 5aaef33a1b3801dc2d73887c0069c39da2125e63..309c2f3d5a81c6c4bc827e1a9e03ef9029df6d06 100644
+index 4e981012b6d698411a2c340d25e6d3dc610d7271..d0975845cda810b3606cc7ea606e2c53c783014a 100644
 --- a/chrome/browser/file_select_helper.cc
 +++ b/chrome/browser/file_select_helper.cc
 @@ -585,6 +585,11 @@ void FileSelectHelper::OnContentAnalysisComplete(
