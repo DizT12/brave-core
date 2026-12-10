@@ -22,6 +22,7 @@
 #include "brave/browser/component_updater/brave_component_updater_configurator.h"
 #include "brave/browser/misc_metrics/process_misc_metrics.h"
 #include "brave/browser/net/brave_system_request_handler.h"
+#include "brave/browser/new_user_features/new_user_features_manager_impl.h"
 #include "brave/browser/profiles/brave_profile_manager.h"
 #include "brave/browser/serp_metrics/serp_metrics_p3a.h"
 #include "brave/common/brave_channel_info.h"
@@ -178,6 +179,10 @@ BraveBrowserProcessImpl::BraveBrowserProcessImpl(StartupData* startup_data)
 
 void BraveBrowserProcessImpl::Init() {
   BrowserProcessImpl::Init();
+
+  new_user_features_manager_ =
+      std::make_unique<new_user_features::NewUserFeaturesManagerImpl>(
+          local_state());
 
 #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
   // ChromeComponentExtensionResourceManager's Data needs to be LazyInit'ed on
@@ -615,4 +620,9 @@ BraveBrowserProcessImpl::process_misc_metrics() {
     }
   }
   return process_misc_metrics_.get();
+}
+
+new_user_features::NewUserFeaturesManager*
+BraveBrowserProcessImpl::new_user_features_manager() {
+  return new_user_features_manager_.get();
 }
