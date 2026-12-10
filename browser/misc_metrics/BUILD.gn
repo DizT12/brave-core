@@ -102,6 +102,12 @@ static_library("misc_metrics_impl") {
     deps += [ "//brave/components/ai_chat/core/browser" ]
   }
 
+  # With Android's extensions core enabled, search_engines' private dependency
+  # is not propagated to this target.
+  if (enable_extensions_core) {
+    deps += [ "//extensions/browser" ]
+  }
+
   if (enable_extensions) {
     sources += [
       "//brave/browser/misc_metrics/extension_metrics.cc",
